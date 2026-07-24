@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Festa de Cinema"
+version = "1.0.0"
+id = "artifacts/festa-cinema"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24962
+
+[services.development]
+run = "pnpm --filter @workspace/festa-cinema run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/festa-cinema", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/festa-cinema/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24962"
+BASE_PATH = "/"

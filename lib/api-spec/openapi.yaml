@@ -3,20 +3,27 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Festa de Cinema Watch Party API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: session
+    description: Watch party session
+  - name: chat
+    description: Chat messages
+  - name: poll
+    description: Polls
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,132 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current authenticated user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: authLogout
+      tags: [auth]
+      summary: Logout current user
+      responses:
+        "204":
+          description: Logged out
+
+  /session:
+    get:
+      operationId: getWatchSession
+      tags: [session]
+      summary: Get current watch party state
+      responses:
+        "200":
+          description: Watch party session state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WatchSession"
+
+  /session/like:
+    post:
+      operationId: toggleLike
+      tags: [session]
+      summary: Toggle like on current session
+      responses:
+        "200":
+          description: Updated like info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LikeResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /chat/messages:
+    get:
+      operationId: getChatMessages
+      tags: [chat]
+      summary: Get recent chat messages
+      responses:
+        "200":
+          description: List of recent messages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChatMessage"
+
+  /poll:
+    get:
+      operationId: getActivePoll
+      tags: [poll]
+      summary: Get currently active poll
+      responses:
+        "200":
+          description: Active poll with results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PollWithResults"
+        "404":
+          description: No active poll
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /poll/{optionId}/vote:
+    post:
+      operationId: votePollOption
+      tags: [poll]
+      summary: Vote on a poll option
+      parameters:
+        - name: optionId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated poll results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PollWithResults"
+        "400":
+          description: Invalid vote or already voted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +167,132 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        discordId:
+          type: string
+        username:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        discriminator:
+          type: string
+      required:
+        - id
+        - discordId
+        - username
+        - discriminator
+
+    WatchSession:
+      type: object
+      properties:
+        videoUrl:
+          type: ["string", "null"]
+        title:
+          type: string
+        currentTimestamp:
+          type: number
+          description: Current video position in seconds
+        isPlaying:
+          type: boolean
+        likes:
+          type: integer
+        views:
+          type: integer
+        userLiked:
+          type: boolean
+      required:
+        - videoUrl
+        - title
+        - currentTimestamp
+        - isPlaying
+        - likes
+        - views
+        - userLiked
+
+    LikeResponse:
+      type: object
+      properties:
+        likes:
+          type: integer
+        userLiked:
+          type: boolean
+      required:
+        - likes
+        - userLiked
+
+    ChatMessage:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        discordId:
+          type: string
+        username:
+          type: string
+        avatar:
+          type: ["string", "null"]
+        content:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - discordId
+        - username
+        - content
+        - createdAt
+
+    PollOption:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        votes:
+          type: integer
+        percentage:
+          type: number
+      required:
+        - id
+        - text
+        - votes
+        - percentage
+
+    PollWithResults:
+      type: object
+      properties:
+        id:
+          type: integer
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: "#/components/schemas/PollOption"
+        totalVotes:
+          type: integer
+        userVotedOptionId:
+          type: ["integer", "null"]
+      required:
+        - id
+        - question
+        - options
+        - totalVotes
+        - userVotedOptionId
