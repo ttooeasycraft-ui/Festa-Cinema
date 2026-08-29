@@ -1,6 +1,6 @@
-FROM node:20-alpine AS base
+FROM node:20-bookworm-slim AS base
 
-# Install pnpm
+# Debian uses glibc, matching Rollup's GNU Linux binary
 RUN npm install -g pnpm@10
 
 WORKDIR /app
@@ -15,7 +15,7 @@ COPY scripts/ scripts/
 COPY tsconfig.base.json tsconfig.json ./
 
 # Install dependencies
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile --include=optional
 
 # Build lib packages first (needed by both frontend and backend)
 RUN pnpm run typecheck:libs
