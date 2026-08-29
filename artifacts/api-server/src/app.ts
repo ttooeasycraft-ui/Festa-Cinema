@@ -44,6 +44,17 @@ app.use(sessionMiddleware);
 
 app.use("/api", router);
 
+// Serve uploaded video files (always, dev + prod)
+const publicDir = path.resolve(process.cwd(), "public");
+app.use(
+  "/api/files",
+  (_req, res, next) => {
+    res.setHeader("Accept-Ranges", "bytes");
+    next();
+  },
+  express.static(publicDir, { dotfiles: "deny" }),
+);
+
 // Serve frontend static files in production (Railway/Docker)
 if (process.env.NODE_ENV === "production") {
   const frontendDist = path.resolve(

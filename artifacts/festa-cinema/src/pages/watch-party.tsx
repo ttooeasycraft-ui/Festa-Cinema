@@ -9,7 +9,7 @@ import { PollSection } from '@/components/watch/poll-section';
 import { useSocket } from '@/hooks/use-socket';
 
 export default function WatchParty() {
-  const { data: user } = useGetMe({ query: { retry: false } });
+  const { data: user } = useGetMe();
   const { data: initialSession } = useGetWatchSession();
   const socket = useSocket();
   const queryClient = useQueryClient();
@@ -87,6 +87,11 @@ export default function WatchParty() {
       <div className="flex-1 flex flex-col lg:flex-row h-[calc(100vh-64px)]">
         {/* Main Content Area (Video + Details) */}
         <div className="flex-1 flex flex-col min-w-0 overflow-y-auto cinema-scrollbar bg-background">
+          <div className="border-b border-secondary/20 bg-secondary/5 px-6 py-3 text-center text-sm text-secondary">
+            <span className="font-bold uppercase tracking-[0.2em]">Versão Beta</span>
+            <span className="mx-2 text-secondary/50">•</span>
+            Séries e animes para assistir junto — projeto em construção
+          </div>
           <VideoPlayer 
             videoUrl={sessionState.videoUrl} 
             isPlaying={sessionState.isPlaying}

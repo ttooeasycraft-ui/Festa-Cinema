@@ -7,7 +7,7 @@ import { usersTable } from "./users";
 export const watchPartyStateTable = pgTable("watch_party_state", {
   id: serial("id").primaryKey(),
   videoUrl: text("video_url"),
-  title: text("title").notNull().default("Aguardando o anfitrião..."),
+  title: text("title").notNull().default("Próxima série ou anime em breve · Beta"),
   currentTimestamp: doublePrecision("current_timestamp").notNull().default(0),
   isPlaying: boolean("is_playing").notNull().default(false),
   likes: integer("likes").notNull().default(0),

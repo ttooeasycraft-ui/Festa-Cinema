@@ -28,7 +28,7 @@ async function ensureWatchPartyState() {
   const [state] = await db.select().from(watchPartyStateTable).limit(1);
   if (!state) {
     await db.insert(watchPartyStateTable).values({
-      title: "Aguardando o anfitrião...",
+      title: "Próxima série ou anime em breve · Beta",
       currentTimestamp: 0,
       isPlaying: false,
       likes: 0,

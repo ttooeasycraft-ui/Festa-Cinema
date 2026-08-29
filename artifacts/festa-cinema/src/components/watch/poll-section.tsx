@@ -5,18 +5,14 @@ import { BarChart3 } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
 export function PollSection({ user }: { user: any }) {
-  const { data: poll, error } = useGetActivePoll({ query: { retry: false } });
+  const { data: poll, error } = useGetActivePoll();
   const vote = useVotePollOption();
   const queryClient = useQueryClient();
 
   if (!poll || error) return null;
 
   const handleVote = (optionId: number) => {
-    if (!user) {
-      window.location.href = '/api/auth/discord';
-      return;
-    }
-    if (poll.userVotedOptionId) return; // already voted
+    if (!user || poll.userVotedOptionId) return; // login/voting arrive in a future Beta
 
     vote.mutate({ optionId });
   };
@@ -25,11 +21,14 @@ export function PollSection({ user }: { user: any }) {
     <div className="p-6 bg-background/50">
       <div className="flex items-center gap-2.5 mb-6">
         <BarChart3 className="w-6 h-6 text-secondary" />
-        <h3 className="text-xl font-bold tracking-wide">Enquete</h3>
+        <h3 className="text-xl font-bold tracking-wide">Enquete Beta</h3>
       </div>
       
       <div className="bg-card border border-border rounded-xl p-6 md:p-8 shadow-sm max-w-3xl">
-        <h4 className="text-xl md:text-2xl font-semibold mb-8 text-foreground tracking-tight leading-snug">{poll.question}</h4>
+          <div className="mb-8 flex items-start justify-between gap-4">
+            <h4 className="text-xl md:text-2xl font-semibold text-foreground tracking-tight leading-snug">{poll.question}</h4>
+            <span className="shrink-0 rounded-full border border-secondary/30 bg-secondary/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-secondary">Beta</span>
+          </div>
         
         <div className="space-y-4">
           {poll.options.map(option => {
@@ -40,13 +39,15 @@ export function PollSection({ user }: { user: any }) {
               <button
                 key={option.id}
                 onClick={() => handleVote(option.id)}
-                disabled={hasVoted || vote.isPending}
+                disabled={!user || hasVoted || vote.isPending}
                 className={`relative w-full text-left p-4 rounded-xl border-2 transition-all overflow-hidden group ${
                   isSelected 
                     ? 'border-secondary shadow-[0_0_15px_rgba(245,166,35,0.2)]' 
                     : hasVoted 
                       ? 'border-border/50 opacity-80 cursor-default' 
-                      : 'border-border hover:border-secondary cursor-pointer'
+                       : user
+                         ? 'border-border hover:border-secondary cursor-pointer'
+                         : 'border-border/50 opacity-70 cursor-not-allowed'
                 }`}
               >
                 {/* Background Progress Bar */}
@@ -76,7 +77,9 @@ export function PollSection({ user }: { user: any }) {
         </div>
         
         <div className="mt-6 text-sm text-muted-foreground font-medium tracking-wide">
-          {poll.totalVotes} {poll.totalVotes === 1 ? 'voto' : 'votos'} no total
+          {user
+            ? `${poll.totalVotes} ${poll.totalVotes === 1 ? 'voto' : 'votos'} no total`
+            : 'Votação disponível em breve · Beta'}
         </div>
       </div>
     </div>

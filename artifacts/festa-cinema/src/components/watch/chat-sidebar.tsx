@@ -57,7 +57,10 @@ export function ChatSidebar({ user }: { user: any }) {
   return (
     <div className="flex flex-col h-full bg-sidebar border-l border-border relative">
       <div className="p-4 border-b border-border bg-sidebar/95 backdrop-blur z-10 shadow-sm">
-        <h2 className="font-semibold tracking-wide text-foreground">Top Chat</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold tracking-wide text-foreground">Top Chat</h2>
+          <span className="rounded-full bg-secondary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-secondary">Beta</span>
+        </div>
       </div>
 
       <div 
@@ -126,7 +129,7 @@ export function ChatSidebar({ user }: { user: any }) {
           </form>
         ) : (
           <div className="w-full bg-input/50 border border-border rounded-full px-4 py-3 text-sm text-center text-muted-foreground italic">
-            Faça login para participar
+            Chat disponível em breve · Beta
           </div>
         )}
       </div>

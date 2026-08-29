@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useAuthLogout } from '@workspace/api-client-react';
-import { Clapperboard, Eye, LogOut } from 'lucide-react';
+import { Clapperboard, Eye, LogOut, Sparkles } from 'lucide-react';
 
 interface HeaderProps {
   viewerCount: number;
@@ -9,10 +9,6 @@ interface HeaderProps {
 
 export function Header({ viewerCount, user }: HeaderProps) {
   const logout = useAuthLogout();
-
-  const handleLogin = () => {
-    window.location.href = '/api/auth/discord';
-  };
 
   const handleLogout = () => {
     logout.mutate(undefined, {
@@ -31,9 +27,15 @@ export function Header({ viewerCount, user }: HeaderProps) {
       {/* Left: Brand */}
       <div className="flex items-center gap-3">
         <Clapperboard className="w-6 h-6 text-primary" />
-        <span className="font-bold text-lg tracking-wide hidden sm:inline-block">
-          Festa de Cinema
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="font-bold text-lg tracking-wide hidden sm:inline-block">
+            Festa de Séries & Animes
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-full border border-secondary/40 bg-secondary/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-secondary">
+            <Sparkles className="h-3 w-3" />
+            Beta
+          </span>
+        </div>
       </div>
 
       {/* Center: Viewer Count */}
@@ -80,10 +82,13 @@ export function Header({ viewerCount, user }: HeaderProps) {
           </div>
         ) : (
           <button
-            onClick={handleLogin}
-            className="text-sm font-medium bg-[#5865F2] hover:bg-[#4752C4] text-white px-4 py-2 rounded-full transition-colors flex items-center gap-2"
+            type="button"
+            disabled
+            title="Login com Discord estará disponível em breve"
+            className="cursor-not-allowed text-sm font-medium bg-[#5865F2]/50 text-white/80 px-4 py-2 rounded-full transition-colors flex items-center gap-2"
           >
             Entrar com Discord
+            <span className="rounded bg-white/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wider">Beta</span>
           </button>
         )}
       </div>
